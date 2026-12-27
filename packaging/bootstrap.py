@@ -65,9 +65,9 @@ def media(upstream):
         if probe.returncode:
             reason = (probe.stderr.strip() or 'Media check failed').splitlines()[-1]
             raise RuntimeError(reason + '. See the dependency list in README.md.')
-        filters = subprocess.check_output(['/usr/bin/ffmpeg', '-hide_banner', '-filters'],
-                                          env=env, timeout=20, text=True)
-        require(re.search(r'\bflite\b', filters), 'Missing FFmpeg flite filter')
+        # Each connection synthesizes speech with flite. FFmpeg only resamples it.
+        voices = subprocess.check_output(['/usr/bin/flite', '-lv'], env=env, timeout=20, text=True)
+        require(re.search(r'\bslt\b', voices), 'Missing the flite slt voice')
         needs_ice = 'needs-ice' in probe.stdout.splitlines()
         if needs_ice:
             require(upstream['supports_private_ice'](), 'Install your distribution’s GStreamer ICE plugin.')

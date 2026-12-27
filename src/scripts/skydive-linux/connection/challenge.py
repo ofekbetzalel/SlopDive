@@ -6,6 +6,7 @@ from pathlib import Path
 import runpy
 import secrets
 import subprocess
+from tempfile import TemporaryDirectory
 import time
 
 import numpy as np
@@ -67,17 +68,32 @@ class ContinuousPCM:
         return self._pending.popleft()[1]
 
 
+def synthesize(texts, filters):
+    # Fedora's FFmpeg has no flite filter. Use the flite program with the same
+    # voice, then FFmpeg only for resampling. The texts are constants.
+    with TemporaryDirectory(prefix="slopdive-speech-") as folder:
+        inputs = []
+        for i, text in enumerate(texts):
+            wav = os.path.join(folder, f"{i}.wav")
+            subprocess.run(["/usr/bin/flite", "-voice", "slt", "-t", text, "-o", wav], check=True,
+                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=4)
+            inputs += ["-i", wav]
+        return subprocess.check_output(
+            ["/usr/bin/ffmpeg", "-nostdin", "-v", "error", "-threads", "1", "-filter_complex_threads", "1",
+             *inputs, "-filter_complex", filters, "-map", "[out]",
+             "-ac", "1", "-ar", str(RATE), "-f", "s16le", "pipe:1"],
+            stderr=subprocess.DEVNULL, timeout=4)
+
+
 def bank():
     # Build the entire, constant vocabulary before choosing any challenge.
     # Process arguments can therefore never reveal a spoken answer.
     filters = ";".join(
-        f"flite=text={word}:voice=slt,aresample=48000,apad=whole_len=48000,atrim=end_sample=48000[a{i}]"
-        for i, word in enumerate(DIGITS))
-    filters += ";" + "".join(f"[a{i}]" for i in range(10)) + "concat=n=10:v=0:a=1"
-    raw = subprocess.check_output(
-        ["/usr/bin/ffmpeg", "-nostdin", "-v", "error", "-threads", "1", "-filter_threads", "1",
-         "-f", "lavfi", "-i", filters, "-ac", "1", "-ar", str(RATE), "-f", "s16le", "pipe:1"],
-        stderr=subprocess.DEVNULL, timeout=4)
+        f"[{i}:a]aresample=48000,apad=whole_len=48000,atrim=end_sample=48000[a{i}]"
+        for i in range(len(DIGITS)))
+    filters += ";" + "".join(f"[a{i}]" for i in range(10)) + "concat=n=10:v=0:a=1[out]"
+    raw = synthesize(DIGITS, filters)
     words = [raw[i * RATE * 2:(i + 1) * RATE * 2] for i in range(10)]
     if len(raw) != RATE * 20 or len(set(words)) != 10 or not all(any(w) for w in words):
         raise RuntimeError("Invalid speech bank")
@@ -86,11 +102,7 @@ def bank():
 
 def spoken_task():
     # A constant utterance. Neither answer enters a process argument.
-    pcm = subprocess.check_output(
-        ["/usr/bin/ffmpeg", "-nostdin", "-v", "error", "-threads", "1", "-filter_threads", "1",
-         "-f", "lavfi", "-i", f"flite=text={SPOKEN_TASK}:voice=slt,aresample=48000",
-         "-ac", "1", "-ar", str(RATE), "-f", "s16le", "pipe:1"],
-        stderr=subprocess.DEVNULL, timeout=4)
+    pcm = synthesize([SPOKEN_TASK], "[0:a]aresample=48000[out]")
     if not 2 * RATE * 2 <= len(pcm) <= 8 * RATE * 2 or not any(pcm):
         raise RuntimeError("Invalid spoken instruction")
     return pcm + bytes(-len(pcm) % len(SILENT))
