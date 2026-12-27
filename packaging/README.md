@@ -109,6 +109,6 @@ In [PR #5](https://github.com/gerrywastaken/slopdive/pull/5), [Thomas Burgess](h
 
 ## Provenance
 
-Built from Skydive Linux commit @@SOURCE_COMMIT@@. The kit is a review candidate. It contains the Linux helper source, local packaging scripts, compatibility information and Mabel’s synthetic voice assets and artwork. It contains no ChatGPT app archive, macOS app, VM, account profile, login tokens, microphone recordings or bundled system libraries. No live service trial of this distribution is claimed.
+Built from Skydive Linux commit @@SOURCE_COMMIT@@. The kit is a review candidate. It contains the Linux helper source, local packaging scripts, compatibility information, MathJax for equations in labels, and Mabel’s synthetic voice assets and artwork. It contains no ChatGPT app archive, macOS app, VM, account profile, login tokens, microphone recordings or bundled system libraries. No live service trial of this distribution is claimed.
 
 The project code is MIT licensed. See LICENSE and THIRD_PARTY.md.

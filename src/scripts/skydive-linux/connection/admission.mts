@@ -144,6 +144,10 @@ const timing = Object.freeze({
 const commandExtensions = Object.freeze(["confirm", "hangup"]);
 const maximumRequestBytes = 10 * 1024 * 1024;
 
+// Labels draw LaTeX. Fixed text, like the optional preference below.
+const mathPreference = "Write mathematics in computer.label as LaTeX, between \\( and \\) inline " +
+  "or \\[ and \\] on its own line. Labels render it as equations. Keep the label text on one line.";
+
 // An opt-in, fixed user preference in the existing desktop context. The
 // renderer cannot supply a prompt, offer field or alternate destination.
 const mabelPreference = [
@@ -194,7 +198,8 @@ function freshDesktopBody(offer: RTCSessionDescriptionInit, signal: AbortSignal,
     // inspection. The common writer at b94c00–b94c40 checks that selection.
     frame_telemetry: true,
     ...(context.model === undefined ? {} : {model: context.model}),
-    context: mabel ? context.description + "\n\nCustom instructions:\n" + mabelPreference : context.description,
+    context: context.description + "\n\n" + mathPreference +
+      (mabel ? "\n\nCustom instructions:\n" + mabelPreference : ""),
     input: initial,
   });
   const body = Object.freeze({session, transport: Object.freeze({

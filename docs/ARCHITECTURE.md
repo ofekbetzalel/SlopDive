@@ -36,6 +36,12 @@ Mabel plays a local greeting each time you open her from Codex while idle. Going
 
 On X11 with libwnck 3 installed, Mabel's app search offers open windows on the shared monitor across workspaces. Enter switches to a matching window and restores it if minimized. Shift+Enter explicitly asks the desktop to launch the app again. When the selected window has closed or another monitor owns it, the switch stops. On Wayland and systems without libwnck, use the desktop app switcher to return to a running app. The search panel there can only launch installed applications.
 
+## Equations in labels
+
+A [response label](../src/scripts/skydive-linux/label-math.py) draws LaTeX as equations inside its text. It reads `\( \)`, `\[ \]`, `$ $`, `$$ $$` and common math environments. Undelimited LaTeX is drawn when it uses a known math command and its neighbours look like a formula. Prices, paths and code in backticks stay as text. The session context asks the model to use the first two forms.
+
+The [worker](../src/scripts/skydive-linux/math-worker.cjs) runs [pinned MathJax components](../THIRD_PARTY.md#mathjax) in the verified Node from the desktop package. It starts with the first formula and ends with the overlay. Node's permission model limits it to reading the helper directory. The loader receives only drawing elements. An unknown command, a formula too wide to read, a crash or a 1.5 second timeout leaves the source text in the label.
+
 ## Desktop completion coverage
 
 The Linux session reports ordinary input and display outcomes. The remaining specialised gaps are [click review and cancellation](https://github.com/gerrywastaken/slopdive/issues/1), [canvas listing](https://github.com/gerrywastaken/slopdive/issues/2) and [optional inspection](https://github.com/gerrywastaken/slopdive/issues/3). [Safety-event parity](https://github.com/gerrywastaken/slopdive/issues/4) is tracked separately. See the [command result notes](../src/scripts/skydive-linux/connection/README.md#native-desktop-completion-reports) for the tested boundary.

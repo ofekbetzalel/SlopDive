@@ -405,6 +405,7 @@ class Overlay:
         self.gdk = Gdk
         self.emit = emit
         self.labels = {}
+        self.math = None
         self.edge = "center"
         self.collapsed = False
         self.screen = getattr(self, "geometry", None) or Gdk.Display.get_default().get_monitor(0).get_geometry()
@@ -722,6 +723,28 @@ class Overlay:
         self.bar.get_window().raise_()
         return "displayed"
 
+    def write(self, label, text):
+        """Show equations where this build can draw them, or the plain text."""
+        if not any(mark in text for mark in "$\\"):
+            if self.math is None:
+                return label.set_text(text)
+        elif self.math is None:
+            from pathlib import Path
+            import runpy
+            try:
+                source = runpy.run_path(str(Path(__file__).with_name("label-math.py")))
+                self.math = source["LabelMath"](self.gdk, self.pixbuf, min(900, self.screen.width * .6))
+            except (OSError, ImportError, ValueError):
+                self.math = False
+        if not self.math:
+            return label.set_text(text)
+        try:
+            self.math.show(label, text)
+        except (self.glib.Error, RuntimeError, TypeError, ValueError):
+            label.formulas = {}
+            label.set_attributes(None)
+            label.set_text(text)
+
     def draw(self, cmd):
         key=str(cmd.get("drawing_id") or "answer")
         if cmd["type"] in ("computer.clear","computer.annotations.clear"):
@@ -747,7 +770,7 @@ class Overlay:
             box.pack_start(content,True,True,0)
             self.labels[key]=w,content
         w,content=self.labels[key]
-        content.set_text(text)
+        self.write(content, text)
         w.show_all()
         size=w.get_preferred_size()[1]
         sw,sh=self.screen.width,self.screen.height
@@ -774,5 +797,7 @@ class Overlay:
         if self.animation:
             self.glib.source_remove(self.animation)
         for key in list(self.labels):self.remove(key)
+        if self.math:
+            self.math.close()
         self.bar.destroy()
         self.gdk.Display.get_default().sync()

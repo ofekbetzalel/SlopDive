@@ -14,6 +14,10 @@ Mabel is a synthetic character voice. The project generated the reference speech
 
 Optional setup fetches the [ptts runtime](https://github.com/gradium-ai/xn-ptts) from PyPI and the [Phonon 31M English model](https://huggingface.co/gradium/phonon-31m-en) from Hugging Face. The runtime and model retain their upstream licenses. The project MIT license covers project code and documentation. It does not relicense the Gradium service or any third-party rights in custom voice files. See [Gradium's terms](https://gradium.ai/terms-of-service).
 
+## MathJax
+
+`src/scripts/skydive-linux/mathjax` holds six unmodified files from the npm package [mathjax 3.2.2](https://github.com/mathjax/MathJax/tree/3.2.2), used under the [Apache License 2.0](src/scripts/skydive-linux/mathjax/LICENSE). `liteDOM.js` comes from `es5/adaptors`, `tex-full.js` from `es5/input`, `svg.js` from `es5/output` and `svg-font.js` from `es5/output/svg/fonts/tex.js`. The [source check](scripts/check-source.py) pins every digest.
+
 ## Dependencies and optional experiments
 
 | Input | Use |

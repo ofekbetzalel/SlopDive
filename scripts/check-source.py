@@ -15,6 +15,17 @@ PACK = runpy.run_path(str(ROOT / 'scripts/mabel-pack.py'))
 MABEL = Path('assets/mabel')
 ICON = Path('assets/slopdive.png')
 ICON_SHA256 = '8109965b2971304443b45a363972074967c64cdd7fa9917283dc59846098aad1'
+# Six unmodified files and the license from the npm package mathjax 3.2.2.
+MATHJAX = Path('src/scripts/skydive-linux/mathjax')
+MATHJAX_FILES = {
+    'LICENSE': 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30',
+    'core.js': '44d9c29f77d89537e024d165e2c0d7e981a98d75ed53b6c236fac899ed631abb',
+    'liteDOM.js': '30e7d3f231e5c86b0c6ecdc283e5b6f2a46d6ddee140745a050bd5ccfe62b3ef',
+    'startup.js': '84f4ec49041b12a6dadc5d1689babc80f417435cfcbd890ec712e374152bbb88',
+    'svg-font.js': '6afb8e7f4f7f19255c4b111f4a00c06716b70ea9b977516127c054e7799d2da4',
+    'svg.js': '6fdee599b240851fd27b31017e1a18802d99743ac4fae8204998997176647609',
+    'tex-full.js': 'de76b151355304bde8217d8056264d9c2bec2f47acb7ffd4d142cbe14f5b0035',
+}
 FORMATS = {'.py','.js','.mjs','.cjs','.mts','.cc','.rs','.md','.json','.sha256','.sh','.yml','.yaml'}
 SPECIAL = {'.gitignore','LICENSE','dev','run','run-native-abi','run-native-video','open-voice','slopdive','CODEOWNERS'}
 BLOCKED = {'node_modules','.git','.env','.codex','dist','build','target','__pycache__',
@@ -35,6 +46,10 @@ def issues(path, data):
     if path == ICON:
         if hashlib.sha256(data).hexdigest() != ICON_SHA256:
             yield 'unexpected Slopdive icon'
+        return
+    if path.is_relative_to(MATHJAX):
+        if hashlib.sha256(data).hexdigest() != MATHJAX_FILES.get(path.relative_to(MATHJAX).as_posix()):
+            yield 'unapproved or modified MathJax file'
         return
     if path.is_relative_to(MABEL):
         try:
@@ -84,6 +99,9 @@ def main():
         raw=subprocess.check_output(['git','ls-files','-z'],cwd=ROOT)
         paths=[Path(p.decode()) for p in raw.split(b'\0') if p]
     failed=False
+    if not {MATHJAX/name for name in MATHJAX_FILES}.issubset(paths):
+        print('Missing tracked MathJax files',file=sys.stderr)
+        failed=True
     if ICON not in paths:
         print('Missing tracked Slopdive icon',file=sys.stderr)
         failed=True

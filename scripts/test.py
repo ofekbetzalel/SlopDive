@@ -37,7 +37,7 @@ def main():
         print('Run test:session separately in a loopback-only namespace.',flush=True)
     if requested[0] in ('media','all'):
         for name in ('guest-channel-seat','guest-voice-console','guest-surface','voice-input',
-                     'peer-diagnostics','overlay-stop','voice-chooser'):
+                     'peer-diagnostics','overlay-stop','label-math','voice-chooser'):
             run(PY,'-IB',SRC / ('test-'+name+'.py'), env=env)
 
 

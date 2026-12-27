@@ -64,6 +64,11 @@ def package(output):
                 check(sha(f)==sha(src/rel),'Unexpected Slopdive icon')
                 rows.append(f'{sha(f)}  {rel}\n')
                 continue
+            if rel.startswith('helpers/mathjax/'):
+                # The source check pinned these exact files above.
+                check(sha(f)==sha(src/'src/scripts/skydive-linux/mathjax'/f.name),'Unexpected MathJax file')
+                rows.append(f'{sha(f)}  {rel}\n')
+                continue
             if rel.startswith('assets/mabel/'):
                 pack['verify_member'](rel.removeprefix('assets/mabel/'),f.read_bytes())
                 rows.append(f'{sha(f)}  {rel}\n')

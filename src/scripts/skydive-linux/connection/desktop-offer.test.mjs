@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createDesktopOffer, LinuxSignallingClient, prepareDesktopStartup, prepareOrdinaryOffer } from "./session.mts";
 const offer = Object.freeze({type: "offer", sdp: "local-untransmitted-description"});
+const desktopContext = prepareDesktopStartup().context.description + "\n\n" +
+  "Write mathematics in computer.label as LaTeX, between \\( and \\) inline or \\[ and \\] on its own line. " +
+  "Labels render it as equations. Keep the label text on one line.";
 const principal = Object.freeze({accountId: "offline-account", userId: "offline-user"});
 
 function fixture(intercept, policy = () => true, report, beginExchange, mabel) {
@@ -69,7 +72,7 @@ test("the main-process API receives one object with the native fresh voice envel
   assert.equal(body.session.computer.inspect, undefined);
   assert.deepEqual(body.session.input, []);
   assert.equal(body.session.model, undefined);
-  assert.equal(body.session.context, prepareDesktopStartup().context.description);
+  assert.equal(body.session.context, desktopContext);
   const c = body.session.computer;
   assert.equal(c.platform, "macos");
   assert.deepEqual(c.timing, {sleep_mode:"relative",client_monotonic:true,client_action_freshness:true});
@@ -235,7 +238,7 @@ test("Mabel adds only the fixed voice preference to the existing context",async(
     await assert.rejects(send(f));
   }
   const [normal,mabel]=requests;
-  assert.equal(normal.body.session.context,prepareDesktopStartup().context.description);
+  assert.equal(normal.body.session.context,desktopContext);
   assert.ok(mabel.body.session.context.startsWith(normal.body.session.context));
   assert.match(mabel.body.session.context,/<fast>.*<expressive>/);
   assert.match(mabel.body.session.context,/neighbours/);

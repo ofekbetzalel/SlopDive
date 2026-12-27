@@ -60,14 +60,18 @@ export async function stageNative(target,plugin) {
     await writeFile(join(target,name+".mjs"),code);
   }
   for(const name of ["launch-host","launch-preflight","app-restart","browser-microphone","visible-label",
-    "window-consent","guest-consent","portal-permission","portal-adapter","desktop-runtime","native-trace","worker-paths","usage","mabel","mabel-home","community"]) {
+    "window-consent","guest-consent","portal-permission","portal-adapter","desktop-runtime","native-trace","worker-paths","usage","mabel","mabel-home","community","math-worker"]) {
     const code=await readFile(join(src,name+".cjs"),"utf8");
     await writeFile(join(target,name+".cjs"),code
       .replaceAll('require("./disposable.cjs")','require("./desktop-runtime.cjs")')
       .replace('require("./connection/outgoing.mts")','require("./connection/outgoing.mjs")'));
   }
-  for(const name of ["portal-consent","portal-request","guest-desktop","native-portal","portal-watch","native-check","usage-notice","mabel-speech","mabel-apps"])
+  for(const name of ["portal-consent","portal-request","guest-desktop","native-portal","portal-watch","native-check","usage-notice","mabel-speech","mabel-apps","label-math"])
     await copyFile(join(src,name+".py"),join(target,name+".py"));
+  // Unmodified MathJax components, pinned by the source check.
+  await mkdir(join(target,"mathjax"),{mode:0o700});
+  for(const name of ["startup.js","core.js","liteDOM.js","tex-full.js","svg.js","svg-font.js","LICENSE"])
+    await copyFile(join(src,"mathjax",name),join(target,"mathjax",name));
 }
 
 export async function shellKey() {
